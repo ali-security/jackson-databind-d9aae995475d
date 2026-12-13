@@ -202,8 +202,12 @@ public class EnumDeserializer
         // [databind#381]
         if (ctxt.isEnabled(DeserializationFeature.UNWRAP_SINGLE_VALUE_ARRAYS)
                 && p.isExpectedStartArrayToken()) {
-            p.nextToken();
+            if (p.nextToken() == JsonToken.START_ARRAY && ctxt.getPrimitiveRecursionDepth() >= maxRecursionDepth) {
+                return handleNestedArrayForSingle(p, ctxt);
+            }
+            ctxt.incPrimitiveRecursionDepth();
             final Object parsed = deserialize(p, ctxt);
+            ctxt.resetPrimitiveRecursionDepth();
             JsonToken curr = p.nextToken();
             if (curr != JsonToken.END_ARRAY) {
                 handleMissingEndArrayForSingle(p, ctxt);

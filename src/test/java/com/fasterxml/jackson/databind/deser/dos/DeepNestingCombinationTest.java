@@ -37,8 +37,17 @@ public class DeepNestingCombinationTest extends BaseMapTest
       }
     }
 
-    // testObjectWithPrimitiveFail (nested scalar unwrapping) requires the
-    // _primitiveRecursionDepth guard from CVE-2022-42003 and is added by that patch
+    public void testObjectWithPrimitiveFail() throws Exception
+    {
+      try {
+        String doc = fillTemplate(NOT_TOO_DEEP_NESTING, TOO_DEEP_NESTING, NOT_TOO_DEEP_NESTING);
+        DeepNestingCombinationTest n = MAPPER.readValue(doc, DeepNestingCombinationTest.class);
+        fail("Should not pass");
+      } catch (Exception e) {
+            verifyException(e, "Cannot deserialize");
+            verifyException(e, "nested Arrays");
+      }
+    }
 
     public void testObjectWithInObjectFail() throws Exception
     {
